@@ -1,0 +1,11 @@
+page.tsx → la page affichée à cette route
+layout.tsx → le layout qui entoure les pages
+loading.tsx → affiché pendant le chargement
+error.tsx → affiché en cas d'erreur
+route.ts → une API Route
+
+Routes dynamiques
+Les crochets [ ] = paramètre dynamique
+Pour une page qui change selon un ID ou un slug.
+src/app/article/[id]/page.tsx → site.com/article/42
+src/app/user/[slug]/page.tsx → site.com/user/rine
