@@ -1,4 +1,5 @@
-// https://medium.com/@ameerezae/implementing-web-push-notifications-in-next-js-a-complete-guide-e21acd89492d
+// code récupéré sur ce blog : https://medium.com/@ameerezae/implementing-web-push-notifications-in-next-js-a-complete-guide-e21acd89492d
+
 const SERVICE_WORKER_FILE_PATH = './sw.js';
 
 export function notificationUnsupported(): boolean {

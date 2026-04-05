@@ -17,6 +17,8 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet, headers) {
+          // lui dicte comment lire le cookie
+
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           supabaseResponse = NextResponse.next({
             request,
@@ -39,11 +41,13 @@ export async function updateSession(request: NextRequest) {
   // IMPORTANT: If you remove getClaims() and you use server-side rendering
   // with the Supabase client, your users may be randomly logged out.
   const { data } = await supabase.auth.getClaims()
+  // c'est ici que se fait toute la sécurité (validation du JWT, etc.)
 
   const user = data?.claims
 
   if (
     !user &&
+    // !!! ajouter les routes publiques ici"
     !request.nextUrl.pathname.startsWith('/login') &&
     !request.nextUrl.pathname.startsWith('/auth')
   ) {
@@ -67,4 +71,6 @@ export async function updateSession(request: NextRequest) {
   // of sync and terminate the user's session prematurely!
 
   return supabaseResponse
+  // obligé pour garder les données de session synchronisées entre le client et le serveur
+  // Un JWT a 3 parties séparées par des points. Header (algorithme), Payload (données), Signature (preuve d'authenticité).
 }

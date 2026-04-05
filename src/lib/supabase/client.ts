@@ -1,4 +1,4 @@
-// supabase init par https://supabase.com/docs/guides/auth/server-side/creating-a-client?queryGroups=framework&framework=nextjs
+// code récupéré de la doc https://supabase.com/docs/guides/auth/server-side/creating-a-client?queryGroups=framework&framework=nextjs
 
 import { createBrowserClient } from '@supabase/ssr'
 

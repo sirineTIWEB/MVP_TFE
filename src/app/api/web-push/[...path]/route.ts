@@ -1,4 +1,4 @@
-// https://medium.com/@ameerezae/implementing-web-push-notifications-in-next-js-a-complete-guide-e21acd89492d
+// code récupéré sur ce blog : https://medium.com/@ameerezae/implementing-web-push-notifications-in-next-js-a-complete-guide-e21acd89492d
 
 import webpush from 'web-push';
 
