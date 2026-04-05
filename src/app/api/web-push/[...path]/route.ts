@@ -1,9 +1,13 @@
+// [...path] — Route dynamique catch-all
+
 // code récupéré sur ce blog : https://medium.com/@ameerezae/implementing-web-push-notifications-in-next-js-a-complete-guide-e21acd89492d
 
 import webpush from 'web-push';
 
+// VAPID = sécurité que les notifs viennent de moi
+// explication(IA) : Quand votre serveur envoie une notification, il la signe avec la clé privée. Le serveur push de Google/Mozilla vérifie cette signature avec la clé publique. Si les deux correspondent → notification autorisée et envoyée. Sinon → rejetée.
 webpush.setVapidDetails(
-  'mailto:mail@example.com',
+  'mailto:adrine@rine.ovh',
   process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
   process.env.NEXT_PUBLIC_VAPID_PRIVATE_KEY,
 );

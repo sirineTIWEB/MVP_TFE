@@ -1,3 +1,4 @@
+    LEXIIQUE NEXT
 page.tsx → la page affichée à cette route
 layout.tsx → le layout qui entoure les pages
 loading.tsx → affiché pendant le chargement
@@ -9,3 +10,65 @@ Les crochets [ ] = paramètre dynamique
 Pour une page qui change selon un ID ou un slug.
 src/app/article/[id]/page.tsx → site.com/article/42
 src/app/user/[slug]/page.tsx → site.com/user/rine
+
+    SUPABASE SESSION — flux cookie/JWT
+
+login/page.tsx → serveurs Supabase — signInWithPassword() valide les identifiants
+Serveurs Supabase → login/page.tsx — retourne un JWT signé avec la clé privée Supabase
+lib/supabase/client.ts — createBrowserClient stocke automatiquement le JWT dans un cookie dans le navigateur
+login/page.tsx → switch vers page d'accueil — window.location.href = '/' force un rechargement complet
+Navigateur — envoie automatiquement le cookie avec chaque requête HTTP suivante
+src/proxy.ts — intercepte la requête avant que Next.js affiche quoi que ce soit
+src/proxy.ts → lib/supabase/proxy.ts — updateSession() est appelé
+lib/supabase/proxy.ts → serveurs Supabase — getClaims() valide cryptographiquement le JWT contre les clés publiques Supabase
+lib/supabase/proxy.ts — JWT valide → supabaseResponse laisse passer, cookie potentiellement renouvelé
+lib/supabase/proxy.ts — JWT invalide ou absent → NextResponse.redirect('/login')
+Next.js — affiche la page demandée, utilisateur reconnu comme connecté
+
+    NOTIFICATIONS — flux complet
+
+page.tsx — Utilisateur clique "Allow notification"
+page.tsx → Push.ts — registerAndSubscribe() est appelé
+Push.ts → navigateur — navigator.serviceWorker.register('./sw.js') installe le Service Worker
+Push.ts → serveurs Google/Mozilla — pushManager.subscribe() crée la subscription avec la clé VAPID publique
+Push.ts → switch vers le serveur → route.ts — submitSubscription() envoie la subscription via fetch POST vers /api/web-push/subscription
+route.ts — setSubscription() stocke la subscription en mémoire
+page.tsx — Utilisateur tape un message et clique "Test Web Push"
+page.tsx → Push.ts — sendWebPush() est appelé
+Push.ts → switch vers le serveur → route.ts — fetch POST vers /api/web-push/send
+route.ts → serveurs Google/Mozilla — webpush.sendNotification() envoie la notification
+serveurs Google/Mozilla → sw.js — le Service Worker est réveillé, événement push déclenché
+sw.js — showNotification() affiche la notification sur l'écran
+
+
+    SIGNUP — flux complet
+
+signup/page.tsx — Utilisateur remplit le formulaire et clique "S'inscrire"
+signup/page.tsx — e.preventDefault() bloque le rechargement
+signup/page.tsx — FormData lit email + password
+signup/page.tsx → switch vers Supabase — supabase.auth.signUp() envoie les données
+Serveurs Supabase — crée l'utilisateur avec statut "non confirmé", génère un token_hash
+Serveurs Supabase → boîte email — envoie le lien de confirmation contenant le token_hash
+Email — Utilisateur clique le lien → switch vers le navigateur
+Navigateur → serveurs Supabase — première vérification du lien
+Serveurs Supabase → switch vers votre app → auth/confirm/route.ts — redirection avec token_hash dans l'URL
+auth/confirm/route.ts — searchParams.get('token_hash') extrait le token
+auth/confirm/route.ts → switch vers Supabase — supabase.auth.verifyOtp() valide le token
+Serveurs Supabase — utilisateur passe en statut "confirmé", session créée
+auth/confirm/route.ts → switch vers page d'accueil — NextResponse.redirect('/') ou page d'erreur
+
+
+    LOGIN — flux complet
+
+login/page.tsx — Utilisateur remplit email + password et clique "Se connecter"
+login/page.tsx — e.preventDefault() bloque le rechargement
+login/page.tsx — FormData lit email + password
+login/page.tsx → switch vers Supabase — supabase.auth.signInWithPassword() envoie les identifiants
+Serveurs Supabase — vérifie email + password dans la base de données
+Serveurs Supabase → login/page.tsx — retourne { data, error }
+login/page.tsx — si error → console.log(error) + return, on reste sur login/page.tsx
+login/page.tsx — si succès → JWT stocké dans un cookie par Supabase
+login/page.tsx → switch vers page d'accueil — window.location.href = '/' recharge complètement
+src/proxy.ts → lib/supabase/proxy.ts — intercepte la requête, lit le cookie, valide le JWT via getClaims()
+proxy.ts — JWT valide → laisse passer vers /
+page.tsx — page d'accueil affichée, utilisateur connecté
